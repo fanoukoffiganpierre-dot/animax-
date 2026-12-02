@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Animax - Streaming & Flux animé</title>
+    
+    <!-- FAVICON ET ICÔNES POUR INSTALLATION PWA -->
+    <link rel="icon" type="image/jpeg" href="gemini_generated_image_oadhj5oadhj5oadh.jpeg"
+    <link rel="apple-touch-icon" href=<img src="https://imageupload.app/fr/i/ffff9aaa3bdd7d68c523">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Animax">
+    <meta name="theme-color" content="#08060B">
+
+    <!-- MANIFESTE PWA INTÉGRÉ VIA BLOB POUR FICHIER UNIQUE -->
+    <script>
+        (function() {
+            const manifest = {
+                name: "Animax - Streaming & Flux Animé",
+                short_name: "Animax",
+                description: "Regardez vos animés préférés en streaming et flux vertical.",
+                start_url: "./",
+                scope: "./",
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#08060B",
+                theme_color: "#08060B",
+                icons: [
+                    {
+                        src: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=192&h=192&fit=crop",
+                        sizes: "192x192",
+                        type: "image/png",
+                        purpose: "any maskable"
+                    },
+                    {
+                        src: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=512&h=512&fit=crop",
+                        sizes: "512x512",
+                        type: "image/png",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+    </script>
+
+    <!-- SERVICE WORKER PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (e) => { self.skipWaiting(); });
+                self.addEventListener('activate', (e) => { return self.clients.claim(); });
+                self.addEventListener('fetch', (e) => {});
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS & Icônes Lucide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Script Monetag (Monétisation Publicitaire) -->
+    <script src="https://alwingulla.com/88/tag.min.js" data-zone="VOTRE_ZONE_ID_MONETAG" async data-cfasync="false"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        darkBg: '#08060B',
+                        cardBg: '#130E1B',
+                        elevatedBg: '#1D162B',
+                        animePurple: '#8B5CF6',
+                        animePink: '#EC4899',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes dessinerLogo {
+            0% { clip-path: inset(0 100% 0 0); transform: scale(0.92); filter: brightness(0.5); }
+            100% { clip-path: inset(0 0 0 0); transform: scale(1); filter: brightness(1); }
+        }
+        @keyframes chargerBarre { 0% { width: 0%; } 100% { width: 100%; } }
+        @keyframes spinCustom { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes slideUp { 0% { transform: translateY(100%); } 100% { transform: translateY(0); } }
+        @keyframes toastSlide { 0% { transform: translateY(-30px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes heartPop { 0% { transform: scale(0.5); opacity: 0; } 50% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+        
+        .logo-anime { animation: dessinerLogo 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .barre-animee { animation: chargerBarre 1.8s ease-in-out forwards; }
+        .spinner { animation: spinCustom 0.8s linear infinite; }
+        .modal-slide { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .toast-enter { animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .heart-anim { animation: heartPop 0.6s ease-in-out forwards; }
+        
+        .nav-glow { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item-active {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.15));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-white font-sans antialiased selection:bg-animePurple selection:text-white overflow-hidden" id="body-app">
+
+    <!-- SYSTÈMES DE NOTIFICATIONS ET CONFIRMATIONS -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 z-[300] flex flex-col items-center space-y-2 pointer-events-none"></div>
+
+    <!-- BANNIÈRE D'INSTALLATION PWA -->
+    <div id="install-pwa-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xl z-[400] flex items-center justify-center p-5">
+        <div class="bg-cardBg border border-white/15 rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-animePurple to-animePink flex items-center justify-center mx-auto shadow-lg shadow-animePurple/30">
+                <i data-lucide="download-cloud" class="w-8 h-8 text-white"></i>
+            </div>
+            <h3 class="text-lg font-extrabold tracking-tight">Installer Animax</h3>
+            <p id="install-instructions" class="text-xs text-gray-300 font-medium leading-relaxed"></p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="fermerModalInstall()" class="flex-1 bg-white/10 hover:bg-white/15 text-white font-bold py-3 rounded-2xl text-xs transition">Plus tard</button>
+                <button id="btn-action-install" onclick="lancerInstallationPWA()" class="flex-1 bg-gradient-to-r from-animePurple to-animePink text-white font-extrabold py-3 rounded-2xl text-xs shadow-lg shadow-animePurple/25 transition active:scale-95">Installer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE DE CONFIRMATION -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xl z-[250] flex items-center justify-center p-5">
+        <div class="bg-cardBg border border-white/15 rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-animePurple/20 text-animePurple flex items-center justify-center mx-auto">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-extrabold tracking-tight">Confirmation</h3>
+            <p id="confirm-message" class="text-xs text-gray-300 font-medium leading-relaxed"></p>
+            <div class="flex gap-3 pt-2">
+                <button id="confirm-cancel-btn" class="flex-1 bg-white/10 hover:bg-white/15 text-white font-bold py-3 rounded-2xl text-xs transition">Annuler</button>
+                <button id="confirm-ok-btn" class="flex-1 bg-gradient-to-r from-animePurple to-animePink text-white font-extrabold py-3 rounded-2xl text-xs shadow-lg shadow-animePurple/25 transition">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE DÉMARRAGE -->
+    <div id="splash-screen" class="fixed inset-0 bg-[#08060B] z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="relative flex flex-col items-center">
+            <h1 class="text-4xl font-extrabold tracking-[0.25em] uppercase logo-anime text-white drop-shadow-[0_0_25px_rgba(139,92,246,0.6)]">
+                ANIM<span class="text-animePurple">AX</span>
+            </h1>
+            <p class="text-xs text-gray-400 font-semibold tracking-widest mt-2 uppercase opacity-80">Streaming & Flux Animé</p>
+        </div>
+        <div class="w-36 h-1 bg-white/10 rounded-full overflow-hidden mt-8">
+            <div class="h-full bg-gradient-to-r from-animePurple to-animePink barre-animee rounded-full"></div>
+        </div>
+    </div>
+
+    <!-- MODALE AUTHENTIFICATION -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xl z-[90] flex items-center justify-center p-5">
+        <div class="bg-cardBg border border-white/10 rounded-3xl p-6 w-full max-w-sm space-y-4 relative shadow-2xl">
+            <button onclick="fermerAuthModal()" class="absolute top-5 right-5 text-gray-400 hover:text-white bg-white/5 p-1.5 rounded-full transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <h2 id="auth-title" class="text-xl font-extrabold tracking-tight">Connexion requise</h2>
+                <p id="auth-subtitle" class="text-xs text-gray-400 font-medium">Connectez-vous pour accéder à votre profil Animax</p>
+            </div>
+            
+            <button onclick="connexionSociale()" class="w-full bg-white text-black font-bold py-3 rounded-2xl text-xs flex items-center justify-center space-x-3 hover:bg-gray-100 transition shadow-md">
+                <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1h-9.17v2.73h5.65c-.25 1.4-1.6 4.1-5.65 4.1-3.4 0-6.18-2.82-6.18-6.23s2.78-6.23 6.18-6.23c1.94 0 3.24.83 3.98 1.54l2.15-2.07C16.14 3.78 14.36 3 12.18 3 7.12 3 3 7.12 3 12.18s4.12 9.18 9.18 9.18c5.3 0 8.82-3.73 8.82-8.98 0-.62-.07-1.08-.15-1.28z"/></svg>
+                <span>Continuer avec Google</span>
+            </button>
+
+            <div class="flex items-center my-3">
+                <div class="flex-1 border-t border-white/10"></div>
+                <span class="px-3 text-[10px] text-gray-500 uppercase tracking-widest font-bold">ou par e-mail</span>
+                <div class="flex-1 border-t border-white/10"></div>
+            </div>
+
+            <input type="email" id="auth-email" placeholder="Adresse e-mail" class="w-full bg-darkBg border border-white/10 rounded-2xl px-4 py-3 text-xs font-medium focus:border-animePurple transition">
+            <input type="password" id="auth-password" placeholder="Mot de passe" class="w-full bg-darkBg border border-white/10 rounded-2xl px-4 py-3 text-xs font-medium focus:border-animePurple transition">
+            <p id="auth-error" class="text-red-400 text-xs font-medium hidden text-center"></p>
+
+            <button onclick="gererAuthEmail()" id="auth-submit-btn" class="w-full bg-gradient-to-r from-animePurple to-animePink text-white font-extrabold py-3 rounded-full text-xs hover:scale-[1.02] transition shadow-lg shadow-animePurple/20">
+                Se connecter
+            </button>
+
+            <p class="text-xs text-center text-gray-400 font-medium">
+                <span id="auth-switch-text">Nouveau sur Animax ?</span>
+                <button onclick="basculerModeAuth()" id="auth-switch-btn" class="text-white underline decoration-animePurple decoration-2 underline-offset-4 font-bold ml-1">Créer un compte</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- MODALE COMMENTAIRES -->
+    <div id="comments-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex flex-col justify-end">
+        <div onclick="fermerCommentairesModal()" class="absolute inset-0"></div>
+        <div class="relative bg-cardBg border-t border-white/10 rounded-t-3xl p-5 w-full max-h-[70vh] flex flex-col z-10 modal-slide shadow-2xl">
+            <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-4 cursor-pointer" onclick="fermerCommentairesModal()"></div>
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-white/5">
+                <h3 class="text-sm font-extrabold tracking-tight">Commentaires (<span id="modal-comment-count">0</span>)</h3>
+                <button onclick="fermerCommentairesModal()" class="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="modal-comments-list" class="space-y-3 overflow-y-auto flex-1 pr-1 no-scrollbar mb-4"></div>
+            <div class="flex space-x-2 pt-2 border-t border-white/5">
+                <input type="text" id="modal-comment-input" placeholder="Ajouter un commentaire..." class="flex-1 bg-darkBg border border-white/10 rounded-full px-4 py-3 text-xs font-medium focus:border-animePurple transition">
+                <button onclick="ajouterCommentaireModal()" class="bg-animePurple text-white font-extrabold px-5 py-3 rounded-full text-xs hover:scale-105 transition shadow-lg shadow-animePurple/30">
+                    Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET "POUR TOI" -->
+    <div id="pourtoi-page" class="fixed inset-0 bg-black z-30 pb-16">
+        <div id="tiktok-feed" class="w-full h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"></div>
+    </div>
+
+    <!-- LECTEUR DIRECT DEPUIS LES CATÉGORIES -->
+    <div id="direct-player-page" class="hidden fixed inset-0 bg-black z-[70]">
+        <div class="absolute top-4 left-4 z-50">
+            <button onclick="fermerDirectPlayer()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 backdrop-blur-md transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> <span>Retour aux détails</span>
+            </button>
+        </div>
+        <div id="direct-player-container" class="w-full h-full"></div>
+    </div>
+
+    <!-- ONGLET CATALOGUE & ACCUEIL -->
+    <div id="accueil-page" class="hidden fixed inset-0 bg-darkBg z-30 pb-20 overflow-y-auto no-scrollbar">
+        <header class="flex justify-between items-center px-5 py-3.5 sticky top-0 bg-darkBg/90 backdrop-blur-xl z-40 border-b border-white/5">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="changerOnglet('profil')">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-animePurple to-animePink p-[2px]">
+                    <div class="w-full h-full rounded-full bg-darkBg flex items-center justify-center text-animePurple font-extrabold text-xs" id="user-avatar">?</div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Espace Membre</p>
+                    <h1 id="user-display" class="text-sm font-extrabold tracking-tight text-white">Invité</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="ouvrirModalInstallationManuelle()" id="header-install-btn" class="bg-white/10 hover:bg-white/15 text-white text-[10px] font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-3 h-3 text-animePurple"></i>
+                    <span>Installer</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="px-5 pt-4 space-y-7">
+            <section class="relative rounded-3xl overflow-hidden shadow-2xl h-64 flex flex-col justify-end p-5 bg-cover bg-center border border-white/15 cursor-pointer group" style="background-image: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800');" onclick="ouvrirDetailAnime('jujutsu_kaisen')">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#08060B] via-[#08060B]/40 to-transparent"></div>
+                <div class="relative z-10">
+                    <span class="bg-animePurple text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-md mb-2 inline-block">Série Tendance</span>
+                    <h2 class="text-2xl font-extrabold mb-1 tracking-tight leading-tight">Jujutsu Kaisen</h2>
+                    <p class="text-xs text-gray-300 font-medium mb-3">Surnaturel • Fantastique • Accès libre</p>
+                    <button class="bg-gradient-to-r from-animePurple to-animePink text-white font-extrabold px-5 py-2.5 rounded-full flex items-center space-x-2 text-xs shadow-lg shadow-animePurple/30">
+                        <i data-lucide="play" class="w-4 h-4 fill-white"></i> <span>Explorer les épisodes</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION LES PLUS VUES -->
+            <section>
+                <div class="flex justify-between items-end mb-3.5">
+                    <h3 class="font-extrabold text-lg tracking-tight">🔥 Les plus vues</h3>
+                    <span class="text-[10px] text-animePink font-extrabold uppercase">Tendances du moment</span>
+                </div>
+                <div id="trending-grid" class="grid grid-cols-2 gap-4"></div>
+            </section>
+
+            <section>
+                <div class="flex justify-between items-end mb-3.5">
+                    <h3 class="font-extrabold text-lg tracking-tight">Catalogue des Animés</h3>
+                    <span class="text-[10px] text-animePurple font-extrabold uppercase">Mis à jour en direct</span>
+                </div>
+                <div id="catalogue-grid" class="grid grid-cols-2 gap-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PAGE DE DÉTAIL -->
+    <div id="details-page" class="hidden fixed inset-0 bg-darkBg z-40 overflow-y-auto pb-24 px-5 pt-4 space-y-5 no-scrollbar">
+        <div class="flex items-center justify-between">
+            <button onclick="fermerDetailAnime()" class="inline-flex items-center space-x-1.5 bg-white/5 hover:bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-bold text-white transition">
+                <i data-lucide="chevron-left" class="w-4 h-4 text-animePurple"></i> <span>Retour</span>
+            </button>
+        </div>
+        <div class="relative rounded-3xl overflow-hidden h-52 bg-cardBg border border-white/10 shadow-2xl">
+            <img id="detail-banner-img" src="" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-darkBg via-darkBg/40 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4">
+                <span id="detail-genre-badge" class="bg-animePurple/35 border border-animePurple/60 text-animePurple text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Genre</span>
+                <h2 id="detail-title" class="text-xl font-extrabold mt-1.5">Titre</h2>
+                <p id="detail-desc" class="text-xs text-gray-300 font-medium line-clamp-2 mt-1"></p>
+            </div>
+        </div>
+        <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-gray-400 mb-3">Épisodes disponibles (<span id="detail-episodes-count">0</span>)</h3>
+            <div id="episodes-aligned-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ONGLET FAVORIS -->
+    <div id="favoris-page" class="hidden fixed inset-0 bg-darkBg z-30 pb-24 px-5 pt-4 overflow-y-auto no-scrollbar space-y-4">
+        <h2 class="text-xl font-extrabold tracking-tight pt-2 mb-4">Mes Favoris ❤️</h2>
+        <div id="favoris-grid" class="grid grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- ONGLET PROFIL & PARAMÈTRES INTÉGRÉS -->
+    <div id="profil-page" class="hidden fixed inset-0 bg-darkBg z-30 pb-24 px-5 pt-6 overflow-y-auto no-scrollbar space-y-6">
+        <h2 class="text-xl font-extrabold tracking-tight">Mon Compte</h2>
+
+        <div class="bg-cardBg border border-white/10 rounded-3xl p-5 flex items-center justify-between shadow-xl">
+            <div class="flex items-center space-x-4">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-animePurple to-animePink p-[2px]">
+                    <div id="profil-avatar-big" class="w-full h-full rounded-full bg-darkBg flex items-center justify-center text-lg font-extrabold text-white">?</div>
+                </div>
+                <div>
+                    <h3 id="profil-nom-display" class="text-base font-extrabold text-white">Visiteur</h3>
+                    <p id="profil-email-display" class="text-xs text-gray-400 font-medium">Non connecté</p>
+                    <span class="inline-block mt-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-animePurple/20 text-animePurple border border-animePurple/30">Accès Total Gratuit</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="profil-auth-actions" class="space-y-3">
+            <button onclick="ouvrirAuthModal()" id="btn-profil-login" class="w-full bg-gradient-to-r from-animePurple to-animePink text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-lg shadow-animePurple/25 transition">
+                Se connecter ou Créer un compte
+            </button>
+            <button onclick="demanderDeconnexion()" id="btn-profil-logout" class="hidden w-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-extrabold py-3.5 rounded-2xl text-xs transition flex items-center justify-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Se déconnecter de mon compte</span>
+            </button>
+        </div>
+
+        <div class="space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-400 flex items-center gap-2 px-1">
+                <i data-lucide="settings" class="w-4 h-4 text-animePurple"></i> Paramètres & Application
+            </h4>
+            
+            <div class="bg-cardBg border border-white/10 rounded-3xl divide-y divide-white/5 overflow-hidden">
+                <div id="param-install-row" onclick="ouvrirModalInstallationManuelle()" class="p-4 flex items-center justify-between cursor-pointer hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-animePurple/20 text-animePurple flex items-center justify-center">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white">Installer l'application Animax</p>
+                            <p class="text-[10px] text-gray-400">Ajouter sur l'écran d'accueil</p>
+                        </div>
+                    </div>
+                    <span class="bg-animePurple text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">Installer</span>
+                </div>
+
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-white">Lecture automatique (Flux)</p>
+                        <p class="text-[10px] text-gray-400">Lancer les vidéos au défilement</p>
+                    </div>
+                    <input type="checkbox" id="param-autoplay" checked onchange="sauvegarderParametres()" class="w-4 h-4 accent-animePurple rounded cursor-pointer">
+                </div>
+
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-white">Qualité de streaming</p>
+                        <p class="text-[10px] text-gray-400">Optimiser la bande passante</p>
+                    </div>
+                    <select id="param-qualite" onchange="sauvegarderParametres()" class="bg-darkBg border border-white/10 rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none">
+                        <option value="auto">Auto (HD)</option>
+                        <option value="1080p">1080p Full HD</option>
+                        <option value="eco">Économie</option>
+                    </select>
+                </div>
+
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-white">Notifications sorties épisodes</p>
+                        <p class="text-[10px] text-gray-400">Alertes nouveaux animés</p>
+                    </div>
+                    <input type="checkbox" id="param-notifs" checked onchange="sauvegarderParametres()" class="w-4 h-4 accent-animePurple rounded cursor-pointer">
+                </div>
+
+                <div onclick="viderCacheLocal()" class="p-4 flex items-center justify-between cursor-pointer hover:bg-white/5 transition">
+                    <div>
+                        <p class="text-xs font-bold text-white">Optimiser le stockage local</p>
+                        <p class="text-[10px] text-gray-400">Libérer la mémoire temporaire</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRE DE NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-[#08060B]/95 backdrop-blur-2xl border-t border-white/10 flex justify-around py-3 px-3 z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+        <button onclick="changerOnglet('pourtoi')" id="nav-pourtoi" class="nav-glow flex flex-col items-center justify-center text-white px-4 py-1.5 rounded-2xl nav-item-active">
+            <i data-lucide="play-square" class="w-5 h-5 stroke-[2.4] text-animePurple drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]"></i>
+            <span class="text-[10px] font-extrabold mt-1 tracking-tight bg-gradient-to-r from-animePurple to-animePink bg-clip-text text-transparent">Pour toi</span>
+        </button>
+        <button onclick="changerOnglet('accueil')" id="nav-accueil" class="nav-glow flex flex-col items-center justify-center text-gray-400 hover:text-white px-4 py-1.5 rounded-2xl transition">
+            <i data-lucide="compass" class="w-5 h-5 stroke-[1.8]"></i>
+            <span class="text-[10px] font-semibold mt-1 tracking-tight">Catégories</span>
+        </button>
+        <button onclick="changerOnglet('favoris')" id="nav-favoris" class="nav-glow flex flex-col items-center justify-center text-gray-400 hover:text-white px-4 py-1.5 rounded-2xl transition">
+            <i data-lucide="bookmark" class="w-5 h-5 stroke-[1.8]"></i>
+            <span class="text-[10px] font-semibold mt-1 tracking-tight">Favoris</span>
+        </button>
+        <button onclick="changerOnglet('profil')" id="nav-profil" class="nav-glow flex flex-col items-center justify-center text-gray-400 hover:text-white px-4 py-1.5 rounded-2xl transition">
+            <i data-lucide="user" class="w-5 h-5 stroke-[1.8]"></i>
+            <span class="text-[10px] font-semibold mt-1 tracking-tight">Profil</span>
+        </button>
+    </nav>
+
+    <!-- GESTIONNAIRE D'INSTALLATION PWA -->
+    <script>
+        window.deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredInstallPrompt = e;
+            const dejaRefuse = sessionStorage.getItem('animax_install_dismissed');
+            if (!dejaRefuse) {
+                ouvrirModalInstallationManuelle();
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            window.deferredInstallPrompt = null;
+            document.getElementById('install-pwa-modal').classList.add('hidden');
+            const headerBtn = document.getElementById('header-install-btn');
+            const paramRow = document.getElementById('param-install-row');
+            if (headerBtn) headerBtn.style.display = 'none';
+            if (paramRow) paramRow.style.display = 'none';
+            if (window.afficherNotification) {
+                window.afficherNotification("🎉 Animax installée avec succès !", "success");
+            }
+        });
+
+        window.ouvrirModalInstallationManuelle = () => {
+            const dejaInstalle = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (dejaInstalle) {
+                window.afficherNotification("L'application est déjà installée !", "info");
+                return;
+            }
+
+            const isIOS = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+            const modalInstall = document.getElementById('install-pwa-modal');
+            const instructions = document.getElementById('install-instructions');
+            const btnAction = document.getElementById('btn-action-install');
+
+            if (isIOS) {
+                instructions.innerHTML = "Sur <b>iPhone / iPad</b> : appuyez sur le bouton <b>Partager</b> <span class='px-1.5 py-0.5 bg-white/20 rounded text-white font-bold'>⎋</span> en bas de Safari, puis choisissez <b>Sur l'écran d'accueil</b>.";
+                btnAction.style.display = 'none';
+            } else {
+                instructions.innerHTML = "Installez <b>Animax</b> sur votre appareil pour un accès instantané en plein écran.";
+                btnAction.style.display = 'block';
+            }
+            modalInstall.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.lancerInstallationPWA = async () => {
+            const modalInstall = document.getElementById('install-pwa-modal');
+            if (window.deferredInstallPrompt) {
+                window.deferredInstallPrompt.prompt();
+                const { outcome } = await window.deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    modalInstall.classList.add('hidden');
+                }
+                window.deferredInstallPrompt = null;
+            } else {
+                const instructions = document.getElementById('install-instructions');
+                instructions.innerHTML = "Ouvrez le menu de votre navigateur (<b>⋮</b> en haut à droite) et sélectionnez <b>« Installer l'application »</b>.";
+                document.getElementById('btn-action-install').style.display = 'none';
+            }
+        };
+
+        window.fermerModalInstall = () => {
+            sessionStorage.setItem('animax_install_dismissed', 'true');
+            document.getElementById('install-pwa-modal').classList.add('hidden');
+        };
+    </script>
+
+    <!-- LOGIQUE FIREBASE & FIRESTORE SYNCHRONISÉE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD0LQbGuVOUdfncH3jiYwa7m2ym3eqEDbE",
+            authDomain: "animax-7d02b.firebaseapp.com",
+            projectId: "animax-7d02b",
+            storageBucket: "animax-7d02b.firebasestorage.app",
+            messagingSenderId: "736670107783",
+            appId: "1:736670107783:web:e27ef9d695a7d541639022"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.utilisateurActuel = null;
+        window.utilisateurEmail = "";
+        window.catalogueAnimes = {};
+
+        async function chargerCatalogueFirestore() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "catalogue_animes"));
+                let nouveauCatalogue = {};
+                let premierChargement = Object.keys(window.catalogueAnimes).length === 0;
+                let nouveauxEpDetectes = false;
+
+                querySnapshot.forEach((docItem) => {
+                    const data = docItem.data();
+                    nouveauCatalogue[docItem.id] = data;
+
+                    if (!premierChargement && window.catalogueAnimes[docItem.id]) {
+                        const anciensEpisodes = window.catalogueAnimes[docItem.id].episodes || [];
+                        const actuelsEpisodes = data.episodes || [];
+                        if (actuelsEpisodes.length > anciensEpisodes.length) {
+                            nouveauxEpDetectes = true;
+                        }
+                    }
+                });
+
+                window.catalogueAnimes = nouveauCatalogue;
+
+                if (nouveauxEpDetectes) {
+                    const notifsActivees = document.getElementById('param-notifs')?.checked ?? true;
+                    if (notifsActivees) {
+                        window.afficherNotification("🔔 Nouvel épisode ou animé disponible !", "success");
+                    }
+                }
+            } catch (e) {
+                console.warn("Erreur Firestore :", e);
+            }
+
+            if (!window.catalogueAnimes || Object.keys(window.catalogueAnimes).length === 0) {
+                window.catalogueAnimes = {
+                    'jujutsu_kaisen': {
+                        titre: "Jujutsu Kaisen",
+                        description: "Immersion au cœur des mystères et des techniques occultes des exorcistes.",
+                        genre: "Surnaturel • Fantastique",
+                        image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500",
+                        episodes: [
+                            { id: 'ep_1', titre: "Épisode 1 : Ryomen Sukuna", duree: "23 min", vues: 89210, type: "direct", source: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", likes: 4500, liked: false, favori: false, commentaires: [] }
+                        ]
+                    }
+                };
+            }
+            
+            chargerFluxPourToiGlobal();
+            genererCatalogue();
+        }
+
+        window.ouvrirAuthModal = () => { document.getElementById('auth-modal').classList.remove('hidden'); };
+        window.fermerAuthModal = () => { document.getElementById('auth-modal').classList.add('hidden'); document.getElementById('auth-error').classList.add('hidden'); };
+
+        let modeInscription = false;
+        window.basculerModeAuth = () => {
+            modeInscription = !modeInscription;
+            document.getElementById('auth-title').innerText = modeInscription ? "Créer un compte Animax" : "Connexion";
+            document.getElementById('auth-submit-btn').innerText = modeInscription ? "S'inscrire" : "Se connecter";
+            document.getElementById('auth-switch-text').innerText = modeInscription ? "Déjà inscrit ?" : "Nouveau sur Animax ?";
+            document.getElementById('auth-switch-btn').innerText = modeInscription ? "Se connecter" : "Créer un compte";
+        };
+
+        window.connexionSociale = async () => {
+            try {
+                await signInWithPopup(auth, new GoogleAuthProvider());
+                fermerAuthModal();
+                window.afficherNotification("Connexion Google réussie !", "success");
+            } catch (error) {
+                document.getElementById('auth-error').innerText = "Erreur Google : " + error.message;
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        };
+
+        window.gererAuthEmail = async () => {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            try {
+                if (modeInscription) {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    window.afficherNotification("Compte créé avec succès !", "success");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    window.afficherNotification("Bienvenue sur Animax !", "success");
+                }
+                fermerAuthModal();
+            } catch (error) {
+                document.getElementById('auth-error').innerText = "Erreur : " + error.message;
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        };
+
+        window.demanderDeconnexion = () => {
+            ouvrirConfirmation(
+                "Déconnexion",
+                "Voulez-vous vraiment vous déconnecter de votre compte Animax ?",
+                async () => {
+                    await signOut(auth);
+                    window.afficherNotification("Vous êtes déconnecté.", "info");
+                }
+            );
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                window.utilisateurActuel = user.displayName || user.email.split('@')[0];
+                window.utilisateurEmail = user.email;
+            } else {
+                window.utilisateurActuel = null;
+                window.utilisateurEmail = "";
+            }
+            mettreAJourInterfaceUtilisateur();
+        });
+
+        window.addEventListener('load', () => {
+            let splashFerme = false;
+            const masquerSplash = () => {
+                if (splashFerme) return;
+                splashFerme = true;
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.classList.add('opacity-0');
+                    setTimeout(() => { 
+                        splash.style.display = 'none'; 
+                        changerOnglet('pourtoi'); 
+                        
+                        const dejaInstalle = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+                        if (dejaInstalle) {
+                            const headerBtn = document.getElementById('header-install-btn');
+                            const paramRow = document.getElementById('param-install-row');
+                            if (headerBtn) headerBtn.style.display = 'none';
+                            if (paramRow) paramRow.style.display = 'none';
+                        }
+                    }, 500);
+                }
+            };
+
+            chargerCatalogueFirestore().then(masquerSplash).catch(masquerSplash);
+            setTimeout(masquerSplash, 2500);
+        });
+    </script>
+
+    <!-- LOGIQUE PRINCIPALE & INTERACTIONS -->
+    <script>
+        let videoObserver = null;
+        let animeActuelId = null;
+        let activeEpisodeContext = null;
+        const historiqueVues = new Set();
+
+        window.afficherNotification = (message, type = 'info') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-cardBg border-white/15 text-white";
+            let iconName = "info";
+            let iconColor = "text-animePurple";
+
+            if (type === 'success') {
+                bgClass = "bg-[#12261C] border-green-500/40 text-green-300";
+                iconName = "check-circle";
+                iconColor = "text-green-400";
+            } else if (type === 'error') {
+                bgClass = "bg-[#2A1219] border-red-500/40 text-red-300";
+                iconName = "alert-circle";
+                iconColor = "text-red-400";
+            }
+
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl max-w-sm w-full text-xs font-bold ${bgClass}`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-15px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        window.ouvrirConfirmation = (titre, message, onConfirmCallback) => {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').innerText = titre;
+            document.getElementById('confirm-message').innerText = message;
+            modal.classList.remove('hidden');
+
+            const btnOk = document.getElementById('confirm-ok-btn');
+            const btnCancel = document.getElementById('confirm-cancel-btn');
+
+            const fermer = () => modal.classList.add('hidden');
+            btnCancel.onclick = fermer;
+            btnOk.onclick = () => {
+                fermer();
+                if (onConfirmCallback) onConfirmCallback();
+            };
+        };
+
+        function mettreAJourInterfaceUtilisateur() {
+            const isConnected = !!window.utilisateurActuel;
+            const display = document.getElementById('user-display');
+            const avatar = document.getElementById('user-avatar');
+
+            if (display) display.innerText = isConnected ? window.utilisateurActuel : "Invité";
+            if (avatar) avatar.innerText = isConnected ? window.utilisateurActuel[0].toUpperCase() : "?";
+
+            document.getElementById('profil-avatar-big').innerText = isConnected ? window.utilisateurActuel[0].toUpperCase() : "?";
+            document.getElementById('profil-nom-display').innerText = isConnected ? window.utilisateurActuel : "Visiteur Invité";
+            document.getElementById('profil-email-display').innerText = isConnected ? window.utilisateurEmail : "Connectez-vous pour synchroniser";
+
+            document.getElementById('btn-profil-login').classList.toggle('hidden', isConnected);
+            document.getElementById('btn-profil-logout').classList.toggle('hidden', !isConnected);
+        }
+
+        window.changerOnglet = (onglet) => {
+            if (videoObserver) { videoObserver.disconnect(); videoObserver = null; }
+            document.querySelectorAll('#tiktok-feed video').forEach(v => { v.pause(); v.currentTime = 0; });
+            document.querySelectorAll('#tiktok-feed iframe').forEach(f => { f.src = ''; });
+            document.getElementById('tiktok-feed').innerHTML = '';
+
+            ['accueil-page', 'details-page', 'pourtoi-page', 'favoris-page', 'profil-page', 'direct-player-page'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            ['nav-pourtoi', 'nav-accueil', 'nav-favoris', 'nav-profil'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = "nav-glow flex flex-col items-center justify-center text-gray-400 hover:text-white px-4 py-1.5 rounded-2xl transition";
+                const svg = btn.querySelector('svg');
+                if (svg) svg.classList.remove('text-animePurple', 'drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]');
+                const span = btn.querySelector('span');
+                if (span) span.className = "text-[10px] font-semibold mt-1 tracking-tight";
+            });
+
+            if (onglet === 'accueil') {
+                document.getElementById('accueil-page').classList.remove('hidden');
+                activerStyleNav('nav-accueil');
+                genererCatalogue();
+            } else if (onglet === 'pourtoi') {
+                document.getElementById('pourtoi-page').classList.remove('hidden');
+                activerStyleNav('nav-pourtoi');
+                chargerFluxPourToiGlobal();
+            } else if (onglet === 'favoris') {
+                document.getElementById('favoris-page').classList.remove('hidden');
+                activerStyleNav('nav-favoris');
+                afficherFavoris();
+            } else if (onglet === 'profil') {
+                document.getElementById('profil-page').classList.remove('hidden');
+                activerStyleNav('nav-profil');
+                mettreAJourInterfaceUtilisateur();
+            }
+            lucide.createIcons();
+        };
+
+        function activerStyleNav(id) {
+            const btn = document.getElementById(id);
+            btn.className = "nav-glow flex flex-col items-center justify-center text-white px-4 py-1.5 rounded-2xl nav-item-active";
+            const svg = btn.querySelector('svg');
+            if (svg) svg.classList.add('text-animePurple', 'drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]');
+            const span = btn.querySelector('span');
+            if (span) span.className = "text-[10px] font-extrabold mt-1 tracking-tight bg-gradient-to-r from-animePurple to-animePink bg-clip-text text-transparent";
+        }
+
+        window.likerEpisode = (animeId, epId) => {
+            if (!window.utilisateurActuel) { ouvrirAuthModal(); return; }
+            const ep = window.catalogueAnimes[animeId].episodes.find(e => e.id === epId);
+            ep.liked = !ep.liked;
+            ep.likes += ep.liked ? 1 : -1;
+            document.querySelectorAll(`.like-count-${epId}`).forEach(el => el.innerText = ep.likes);
+            document.querySelectorAll(`.like-icon-${epId}`).forEach(icon => {
+                if (ep.liked) icon.classList.add('fill-animePink', 'text-animePink');
+                else icon.classList.remove('fill-animePink', 'text-animePink');
+            });
+        };
+
+        window.favoriEpisode = (animeId, epId) => {
+            if (!window.utilisateurActuel) { ouvrirAuthModal(); return; }
+            const ep = window.catalogueAnimes[animeId].episodes.find(e => e.id === epId);
+            ep.favori = !ep.favori;
+            const icon = document.querySelector(`.fav-icon-${epId}`);
+            if (ep.favori) {
+                icon.classList.add('fill-animePurple', 'text-animePurple');
+                window.afficherNotification("Ajouté aux favoris !", "success");
+            } else {
+                icon.classList.remove('fill-animePurple', 'text-animePurple');
+                window.afficherNotification("Retiré des favoris.", "info");
+            }
+        };
+
+        window.ouvrirCommentairesModal = (animeId, epId) => {
+            if (!window.utilisateurActuel) { ouvrirAuthModal(); return; }
+            activeEpisodeContext = { animeId, epId };
+            afficherCommentairesModal();
+            document.getElementById('comments-modal').classList.remove('hidden');
+        };
+
+        window.fermerCommentairesModal = () => {
+            document.getElementById('comments-modal').classList.add('hidden');
+            activeEpisodeContext = null;
+        };
+
+        function afficherCommentairesModal() {
+            if (!activeEpisodeContext) return;
+            const ep = window.catalogueAnimes[activeEpisodeContext.animeId].episodes.find(e => e.id === activeEpisodeContext.epId);
+            const list = document.getElementById('modal-comments-list');
+            document.getElementById('modal-comment-count').innerText = ep.commentaires.length;
+            if (ep.commentaires.length === 0) {
+                list.innerHTML = `<p class="text-xs text-gray-500 font-medium text-center py-8">Aucun commentaire.</p>`;
+                return;
+            }
+            list.innerHTML = ep.commentaires.map(c => `<div class="bg-darkBg border border-white/5 p-3 rounded-2xl space-y-1"><span class="text-xs font-bold text-animePurple">${c.auteur}</span><p class="text-xs text-gray-300 font-medium">${c.texte}</p></div>`).join('');
+        }
+
+        window.ajouterCommentaireModal = () => {
+            if (!window.utilisateurActuel) { ouvrirAuthModal(); return; }
+            const input = document.getElementById('modal-comment-input');
+            const texte = input.value.trim();
+            if (!texte || !activeEpisodeContext) return;
+            const ep = window.catalogueAnimes[activeEpisodeContext.animeId].episodes.find(e => e.id === activeEpisodeContext.epId);
+            ep.commentaires.unshift({ auteur: window.utilisateurActuel, texte: texte });
+            input.value = "";
+            afficherCommentairesModal();
+            window.afficherNotification("Commentaire publié !", "success");
+        };
+
+        function genererCatalogue() {
+            const container = document.getElementById('catalogue-grid');
+            const trendingContainer = document.getElementById('trending-grid');
+            if (!container || !trendingContainer) return;
+            
+            container.innerHTML = '';
+            trendingContainer.innerHTML = '';
+
+            let tousLesEpisodesTries = [];
+            Object.entries(window.catalogueAnimes).forEach(([id, anime]) => {
+                if (anime.episodes) {
+                    anime.episodes.forEach(ep => {
+                        tousLesEpisodesTries.push({ animeId: id, animeTitre: anime.titre, ep });
+                    });
+                }
+            });
+
+            tousLesEpisodesTries.sort((a, b) => (b.ep.vues || 0) - (a.ep.vues || 0));
+            const topVues = tousLesEpisodesTries.slice(0, 4);
+
+            topVues.forEach(item => {
+                trendingContainer.innerHTML += `
+                    <div class="cursor-pointer group" onclick="lancerLectureDirecteCategorie('${item.animeId}', ${window.catalogueAnimes[item.animeId].episodes.findIndex(e => e.id === item.ep.id)})">
+                        <div class="relative rounded-2xl overflow-hidden h-44 bg-cardBg shadow-lg mb-2 border border-white/5">
+                            <img src="${window.catalogueAnimes[item.animeId].image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <span class="absolute top-2 left-2 bg-animePink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">${item.ep.vues || 0} vues</span>
+                            <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-animePurple flex items-center justify-center shadow-lg">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-white text-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-xs font-extrabold truncate tracking-tight">${item.ep.titre}</h4>
+                        <p class="text-[10px] text-gray-400 font-medium">${item.animeTitre}</p>
+                    </div>`;
+            });
+
+            Object.entries(window.catalogueAnimes).forEach(([id, anime]) => {
+                container.innerHTML += `
+                    <div class="cursor-pointer group" onclick="ouvrirDetailAnime('${id}')">
+                        <div class="relative rounded-2xl overflow-hidden h-48 bg-cardBg shadow-lg mb-2 border border-white/5">
+                            <img src="${anime.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-animePurple flex items-center justify-center shadow-lg">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-white text-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-xs font-extrabold truncate tracking-tight">${anime.titre}</h4>
+                        <p class="text-[10px] text-gray-400 font-medium">${anime.episodes ? anime.episodes.length : 0} épisodes</p>
+                    </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        window.ouvrirDetailAnime = (id) => {
+            animeActuelId = id;
+            const anime = window.catalogueAnimes[id];
+            document.getElementById('accueil-page').classList.add('hidden');
+            document.getElementById('details-page').classList.remove('hidden');
+            document.getElementById('detail-banner-img').src = anime.image;
+            document.getElementById('detail-title').innerText = anime.titre;
+            document.getElementById('detail-desc').innerText = anime.description;
+            document.getElementById('detail-genre-badge').innerText = anime.genre;
+            document.getElementById('detail-episodes-count').innerText = anime.episodes ? anime.episodes.length : 0;
+
+            const epList = document.getElementById('episodes-aligned-list');
+            epList.innerHTML = '';
+
+            if (anime.episodes) {
+                anime.episodes.forEach((ep, idx) => {
+                    epList.innerHTML += `
+                        <div class="bg-cardBg border border-white/10 rounded-2xl p-3 flex items-center justify-between cursor-pointer hover:border-animePurple/50 transition" onclick="lancerLectureDirecteCategorie('${id}', ${idx})">
+                            <div class="flex items-center space-x-3.5 flex-1">
+                                <div class="w-12 h-12 rounded-xl bg-elevatedBg flex items-center justify-center font-extrabold text-animePurple text-xs">#${idx + 1}</div>
+                                <div>
+                                    <h4 class="text-xs font-extrabold text-white">${ep.titre}</h4>
+                                    <p class="text-[10px] text-gray-400 font-medium mt-0.5">${ep.duree || '24 min'} • ${ep.vues || 0} vues</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-animePurple/20 text-animePurple flex items-center justify-center">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-animePurple"></i>
+                            </div>
+                        </div>`;
+                });
+            }
+            lucide.createIcons();
+        };
+
+        window.fermerDetailAnime = () => {
+            document.getElementById('details-page').classList.add('hidden');
+            document.getElementById('accueil-page').classList.remove('hidden');
+        };
+
+        function lancerLectureDirecteCategorie(animeId, episodeIndex) {
+            const anime = window.catalogueAnimes[animeId];
+            const ep = anime.episodes[episodeIndex];
+
+            document.getElementById('accueil-page').classList.add('hidden');
+            document.getElementById('details-page').classList.add('hidden');
+            const directPage = document.getElementById('direct-player-page');
+            const container = document.getElementById('direct-player-container');
+            
+            directPage.classList.remove('hidden');
+            container.innerHTML = '';
+
+            const slide = document.createElement('div');
+            slide.className = "w-full h-full relative bg-black flex items-center justify-center overflow-hidden";
+            slide.innerHTML = `
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 loader-container">
+                    <div class="w-10 h-10 border-3 border-animePurple/20 border-t-animePurple rounded-full spinner"></div>
+                </div>
+                <div class="media-container absolute inset-0 bg-black flex items-center justify-center z-20" data-type="${ep.type || 'direct'}" data-source="${ep.source}" data-epid="${ep.id}"></div>
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-30 state-feedback flex-col"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none z-30"></div>
+                
+                <div class="absolute right-3.5 bottom-28 z-40 flex flex-col items-center space-y-4">
+                    <div class="w-11 h-11 rounded-full border-2 border-animePurple bg-cardBg flex items-center justify-center font-extrabold text-xs shadow-lg">AX</div>
+                    <button onclick="likerEpisode('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-125 transition">
+                            <i data-lucide="heart" class="w-6 h-6 like-icon-${ep.id} ${ep.liked ? 'fill-animePink text-animePink' : 'text-white'}"></i>
+                        </div>
+                        <span class="text-[11px] font-bold like-count-${ep.id}">${ep.likes || 0}</span>
+                    </button>
+                    <button onclick="favoriEpisode('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-125 transition">
+                            <i data-lucide="bookmark" class="w-6 h-6 fav-icon-${ep.id} ${ep.favori ? 'fill-animePurple text-animePurple' : 'text-white'}"></i>
+                        </div>
+                        <span class="text-[10px] font-bold">Favori</span>
+                    </button>
+                    <button onclick="ouvrirCommentairesModal('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                            <i data-lucide="message-square" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-[11px] font-bold">${ep.commentaires ? ep.commentaires.length : 0}</span>
+                    </button>
+                </div>
+
+                <div class="absolute left-4 right-20 bottom-20 z-40 space-y-1 pointer-events-none">
+                    <span class="bg-animePink/80 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1 inline-block">Lecture direct</span>
+                    <h3 class="text-base font-extrabold tracking-tight">${ep.titre}</h3>
+                    <p class="text-xs text-gray-300 font-medium">${anime.description || ''}</p>
+                </div>
+
+                <div class="absolute bottom-16 left-0 right-0 h-3 z-40 flex items-center px-4 cursor-pointer scrub-bar group">
+                    <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden relative group-hover:h-2 transition-all">
+                        <div class="progress-fill h-full bg-animePurple w-0 rounded-full"></div>
+                    </div>
+                </div>`;
+            container.appendChild(slide);
+            lucide.createIcons();
+
+            const mediaContainer = slide.querySelector('.media-container');
+            const loader = slide.querySelector('.loader-container');
+            const progressFill = slide.querySelector('.progress-fill');
+            const scrubBar = slide.querySelector('.scrub-bar');
+            const stateFeedback = slide.querySelector('.state-feedback');
+
+            let activeVideo = null;
+            let lastTap = 0;
+
+            if (ep.type === 'yt') {
+                mediaContainer.innerHTML = `<iframe class="w-full h-full pointer-events-none scale-150" src="https://www.youtube.com/embed/${ep.source}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+                setTimeout(() => { if (loader) loader.style.display = 'none'; }, 600);
+            } else {
+                const video = document.createElement('video');
+                video.src = ep.source;
+                video.className = "w-full h-full object-cover";
+                video.autoplay = true;
+                video.loop = true;
+                video.muted = false;
+                video.playsInline = true;
+
+                video.onloadeddata = () => { if (loader) loader.style.display = 'none'; };
+                video.ontimeupdate = () => {
+                    if (video.duration && progressFill) {
+                        const percent = (video.currentTime / video.duration) * 100;
+                        progressFill.style.width = percent + '%';
+                    }
+                };
+
+                mediaContainer.appendChild(video);
+                activeVideo = video;
+                video.play().catch(() => {});
+
+                if (scrubBar) {
+                    scrubBar.onclick = (e) => {
+                        const rect = scrubBar.getBoundingClientRect();
+                        const percentage = (e.clientX - rect.left) / rect.width;
+                        if (video.duration) video.currentTime = percentage * video.duration;
+                    };
+                }
+            }
+
+            slide.onclick = (e) => {
+                if (e.target.closest('button') || e.target.closest('.scrub-bar')) return;
+                const currentTime = new Date().getTime();
+                if (currentTime - lastTap < 300 && currentTime - lastTap > 0) {
+                    window.likerEpisode(animeId, ep.id);
+                    stateFeedback.innerHTML = `<i data-lucide="heart" class="w-16 h-16 fill-animePink text-animePink heart-anim"></i>`;
+                    lucide.createIcons();
+                    setTimeout(() => { stateFeedback.innerHTML = ''; }, 600);
+                } else if (activeVideo) {
+                    if (activeVideo.paused) {
+                        activeVideo.play();
+                        stateFeedback.innerHTML = `<div class="bg-black/50 p-4 rounded-full backdrop-blur-md"><i data-lucide="play" class="w-8 h-8 fill-white text-white"></i></div>`;
+                    } else {
+                        activeVideo.pause();
+                        stateFeedback.innerHTML = `<div class="bg-black/50 p-4 rounded-full backdrop-blur-md"><i data-lucide="pause" class="w-8 h-8 fill-white text-white"></i></div>`;
+                    }
+                    lucide.createIcons();
+                    setTimeout(() => { stateFeedback.innerHTML = ''; }, 500);
+                }
+                lastTap = currentTime;
+            };
+        }
+
+        window.fermerDirectPlayer = () => {
+            const container = document.getElementById('direct-player-container');
+            container.innerHTML = '';
+            document.getElementById('direct-player-page').classList.add('hidden');
+            document.getElementById('details-page').classList.remove('hidden');
+        };
+
+        // CHARGEMENT DU FLUX "POUR TOI" AVEC VRAIES VIDÉOS PUBLICITAIRES MONETAG (TOUTES LES 4 VIDÉOS)
+        function chargerFluxPourToiGlobal() {
+            const feed = document.getElementById('tiktok-feed');
+            if (!feed) return;
+            feed.innerHTML = '';
+
+            let tousLesEpisodes = [];
+            Object.entries(window.catalogueAnimes).forEach(([animeId, anime]) => {
+                if (anime.episodes) {
+                    anime.episodes.forEach(ep => {
+                        tousLesEpisodes.push({ animeId, animeDesc: anime.description, ep });
+                    });
+                }
+            });
+
+            tousLesEpisodes.sort((a, b) => {
+                const numA = parseInt(a.ep.id.replace('ep_', '')) || 0;
+                const numB = parseInt(b.ep.id.replace('ep_', '')) || 0;
+                return numB - numA;
+            });
+
+            const nouvellesVideos = tousLesEpisodes.slice(0, 20);
+
+            nouvellesVideos.forEach((item, index) => {
+                // Insère un spot vidéo publicitaire toutes les 4 vidéos dans le scroll
+                if (index > 0 && index % 4 === 0) {
+                    creerSlideVideoPublicitaire(feed);
+                }
+                creerSlideTikTok(feed, item.animeId, item.animeDesc, item.ep);
+            });
+
+            lucide.createIcons();
+            activerLectureScroll();
+        }
+
+        // CARTE SLIDE VIDÉO PUBLICITAIRE MONETAG DANS LE FLUX VERTICAL
+        function creerSlideVideoPublicitaire(feedContainer) {
+            const slide = document.createElement('div');
+            slide.className = "pourtoi-slide w-full h-full snap-start relative bg-black flex items-center justify-center overflow-hidden";
+            slide.innerHTML = `
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 loader-container">
+                    <div class="w-10 h-10 border-3 border-animePurple/20 border-t-animePurple rounded-full spinner"></div>
+                </div>
+                <!-- Vidéo publicitaire de démonstration (peut être remplacée par le lien vidéo publicitaire Monetag) -->
+                <video src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" class="w-full h-full object-cover" autoplay loop muted playsinline onloadeddata="this.previousElementSibling.style.display='none'"></video>
+                
+                <div class="absolute top-6 left-6 z-40 bg-animePink/90 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
+                    Annonce Vidéo Sponsorisée
+                </div>
+
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none z-30"></div>
+                
+                <div class="absolute right-3.5 bottom-28 z-40 flex flex-col items-center space-y-4">
+                    <div class="w-11 h-11 rounded-full border-2 border-animePink bg-cardBg flex items-center justify-center font-extrabold text-xs shadow-lg">AD</div>
+                    <a href="https://alwingulla.com/88/tag.min.js" target="_blank" class="w-11 h-11 rounded-full bg-animePink text-white flex items-center justify-center shadow-lg shadow-animePink/40 active:scale-125 transition">
+                        <i data-lucide="external-link" class="w-5 h-5"></i>
+                    </a>
+                </div>
+
+                <div class="absolute left-4 right-20 bottom-20 z-40 space-y-2 pointer-events-none">
+                    <span class="bg-animePurple text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block">Offre Partenaire</span>
+                    <h3 class="text-base font-extrabold tracking-tight">Soutenez Animax en découvrant cette annonce</h3>
+                    <p class="text-xs text-gray-300 font-medium">Publicité vidéo intégrée pour garder l'application 100% gratuite.</p>
+                </div>
+            `;
+            feedContainer.appendChild(slide);
+        }
+
+        function creerSlideTikTok(feedContainer, animeId, animeDesc, ep) {
+            const slide = document.createElement('div');
+            slide.className = "pourtoi-slide w-full h-full snap-start relative bg-black flex items-center justify-center overflow-hidden";
+
+            slide.innerHTML = `
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 loader-container">
+                    <div class="w-10 h-10 border-3 border-animePurple/20 border-t-animePurple rounded-full spinner"></div>
+                </div>
+                <div class="media-container absolute inset-0 bg-black flex items-center justify-center z-20" data-type="${ep.type || 'direct'}" data-source="${ep.source}" data-epid="${ep.id}"></div>
+                
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-30 state-feedback flex-col"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none z-30"></div>
+                
+                <div class="absolute right-3.5 bottom-28 z-40 flex flex-col items-center space-y-4">
+                    <div class="w-11 h-11 rounded-full border-2 border-animePurple bg-cardBg flex items-center justify-center font-extrabold text-xs shadow-lg">AX</div>
+                    <button onclick="likerEpisode('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-125 transition">
+                            <i data-lucide="heart" class="w-6 h-6 like-icon-${ep.id} ${ep.liked ? 'fill-animePink text-animePink' : 'text-white'}"></i>
+                        </div>
+                        <span class="text-[11px] font-bold like-count-${ep.id}">${ep.likes || 0}</span>
+                    </button>
+                    <button onclick="favoriEpisode('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center active:scale-125 transition">
+                            <i data-lucide="bookmark" class="w-6 h-6 fav-icon-${ep.id} ${ep.favori ? 'fill-animePurple text-animePurple' : 'text-white'}"></i>
+                        </div>
+                        <span class="text-[10px] font-bold">Favori</span>
+                    </button>
+                    <button onclick="ouvrirCommentairesModal('${animeId}', '${ep.id}')" class="flex flex-col items-center space-y-1">
+                        <div class="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                            <i data-lucide="message-square" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-[11px] font-bold">${ep.commentaires ? ep.commentaires.length : 0}</span>
+                    </button>
+                </div>
+
+                <div class="absolute left-4 right-20 bottom-20 z-40 space-y-1 pointer-events-none">
+                    <span class="bg-animePink/80 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1 inline-block">Nouveau</span>
+                    <h3 class="text-base font-extrabold tracking-tight">${ep.titre}</h3>
+                    <p class="text-xs text-gray-300 font-medium">${animeDesc || ''}</p>
+                </div>
+
+                <div class="absolute bottom-16 left-0 right-0 h-3 z-40 flex items-center px-4 cursor-pointer scrub-bar group">
+                    <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden relative group-hover:h-2 transition-all">
+                        <div class="progress-fill h-full bg-animePurple w-0 rounded-full"></div>
+                    </div>
+                </div>`;
+            feedContainer.appendChild(slide);
+        }
+
+        function activerLectureScroll() {
+            const slides = document.querySelectorAll('.pourtoi-slide');
+            videoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const slide = entry.target;
+                    const container = slide.querySelector('.media-container');
+                    const loader = slide.querySelector('.loader-container');
+                    const progressFill = slide.querySelector('.progress-fill');
+                    const scrubBar = slide.querySelector('.scrub-bar');
+                    const stateFeedback = slide.querySelector('.state-feedback');
+                    if (!container) return;
+
+                    const type = container.getAttribute('data-type');
+                    const source = container.getAttribute('data-source');
+                    const epId = container.getAttribute('data-epid');
+
+                    let activeVideo = null;
+                    let lastTap = 0;
+
+                    if (entry.isIntersecting) {
+                        if (!historiqueVues.has(epId)) {
+                            historiqueVues.add(epId);
+                        }
+
+                        if (type === 'yt') {
+                            container.innerHTML = `<iframe class="w-full h-full pointer-events-none scale-150" src="https://www.youtube.com/embed/${source}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&loop=1&playlist=${source}" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+                            setTimeout(() => { if (loader) loader.style.display = 'none'; }, 600);
+                        } else {
+                            const video = document.createElement('video');
+                            video.src = source;
+                            video.className = "w-full h-full object-cover";
+                            video.autoplay = document.getElementById('param-autoplay')?.checked ?? true;
+                            video.loop = true;
+                            video.muted = false;
+                            video.playsInline = true;
+
+                            video.onloadeddata = () => { if (loader) loader.style.display = 'none'; };
+                            video.ontimeupdate = () => {
+                                if (video.duration && progressFill) {
+                                    const percent = (video.currentTime / video.duration) * 100;
+                                    progressFill.style.width = percent + '%';
+                                }
+                            };
+
+                            container.appendChild(video);
+                            activeVideo = video;
+                            if (video.autoplay) video.play().catch(() => {});
+
+                            if (scrubBar) {
+                                scrubBar.onclick = (e) => {
+                                    const rect = scrubBar.getBoundingClientRect();
+                                    const percentage = (e.clientX - rect.left) / rect.width;
+                                    if (video.duration) video.currentTime = percentage * video.duration;
+                                };
+                            }
+                        }
+
+                        slide.onclick = (e) => {
+                            if (e.target.closest('button') || e.target.closest('.scrub-bar')) return;
+                            const currentTime = new Date().getTime();
+                            if (currentTime - lastTap < 300 && currentTime - lastTap > 0) {
+                                const animeIdKey = Object.keys(window.catalogueAnimes).find(k => 
+                                    window.catalogueAnimes[k].episodes && window.catalogueAnimes[k].episodes.some(ep => ep.id === epId)
+                                );
+                                if (animeIdKey) window.likerEpisode(animeIdKey, epId);
+                                stateFeedback.innerHTML = `<i data-lucide="heart" class="w-16 h-16 fill-animePink text-animePink heart-anim"></i>`;
+                                lucide.createIcons();
+                                setTimeout(() => { stateFeedback.innerHTML = ''; }, 600);
+                            } else if (activeVideo) {
+                                if (activeVideo.paused) {
+                                    activeVideo.play();
+                                    stateFeedback.innerHTML = `<div class="bg-black/50 p-4 rounded-full backdrop-blur-md"><i data-lucide="play" class="w-8 h-8 fill-white text-white"></i></div>`;
+                                } else {
+                                    activeVideo.pause();
+                                    stateFeedback.innerHTML = `<div class="bg-black/50 p-4 rounded-full backdrop-blur-md"><i data-lucide="pause" class="w-8 h-8 fill-white text-white"></i></div>`;
+                                }
+                                lucide.createIcons();
+                                setTimeout(() => { stateFeedback.innerHTML = ''; }, 500);
+                            }
+                            lastTap = currentTime;
+                        };
+                    } else {
+                        container.innerHTML = '';
+                        if (loader) loader.style.display = 'flex';
+                    }
+                });
+            }, { threshold: 0.60 });
+
+            slides.forEach(slide => videoObserver.observe(slide));
+        }
+
+        function afficherFavoris() {
+            const container = document.getElementById('favoris-grid');
+            container.innerHTML = '';
+            let count = 0;
+            Object.entries(window.catalogueAnimes).forEach(([id, anime]) => {
+                if (anime.episodes) {
+                    anime.episodes.forEach((ep, idx) => {
+                        if (ep.favori) {
+                            count++;
+                            container.innerHTML += `
+                                <div class="cursor-pointer group" onclick="lancerLectureDirecteCategorie('${id}', ${idx})">
+                                    <div class="relative rounded-2xl overflow-hidden h-44 bg-cardBg shadow-lg mb-2 border border-white/5">
+                                        <img src="${anime.image}" class="w-full h-full object-cover">
+                                    </div>
+                                    <h4 class="text-xs font-extrabold truncate">${ep.titre}</h4>
+                                    <p class="text-[10px] text-animePurple font-semibold">${anime.titre}</p>
+                                </div>`;
+                        }
+                    });
+                }
+            });
+            if (count === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-20 text-xs text-gray-500 font-medium">Aucun favori pour le moment.</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        window.sauvegarderParametres = () => {
+            const autoplay = document.getElementById('param-autoplay').checked;
+            const qualite = document.getElementById('param-qualite').value;
+            const notifs = document.getElementById('param-notifs').checked;
+            localStorage.setItem('animax_prefs', JSON.stringify({ autoplay, qualite, notifs }));
+            window.afficherNotification("Paramètres mis à jour !", "success");
+        };
+
+        window.viderCacheLocal = () => {
+            historiqueVues.clear();
+            window.afficherNotification("Cache nettoyé avec succès !", "success");
+        };
+    </script>
+</body>
+</html>
